@@ -4,13 +4,14 @@ Open-source RTL-to-GDSII implementation of the 3GPP TS 38.211 section 5.2.1 Gold
 scrambling and for DM-RS, CSI-RS, PT-RS and SRS reference signal generation.
 
 ## Architecture
-- Two 31-bit LFSRs (x1 and x2), unrolled to 2 sequence bits per clock (one QPSK symbol per clock)
+- Two 31-bit LFSRs (x1, x2), unrolled to 2 sequence bits per clock (one QPSK symbol per clock)
 - 800-clock warm-up after `load` (1600 positions), then `ready` goes high
 - QPSK sign outputs `qpsk_i` / `qpsk_q`; DM-RS `c_init` helper module (simulation / SoC use)
 
 ## Verification
 Self-checking testbench against an independent bit-serial reference model: 6 corner-case seeds, random stalls,
-reload during warm-up, and 300 DM-RS c_init values.
+reload during warm-up, 300 DM-RS c_init values. A Python model (`model/gold_model.py`) also checks the RTL
+algorithm against the spec for 202 seeds.
 
 Result: `PASS: 3072 output pairs and 300 DM-RS c_init values checked, 0 errors`
 
@@ -27,6 +28,8 @@ Result: `PASS: 3072 output pairs and 300 DM-RS c_init values checked, 0 errors`
 | Total power | about 0.84 mW |
 | DRC / LVS / antenna | 0 / 0 / 0 |
 
+Flow: Yosys synthesis, floorplan, placement, CTS, global and detailed routing, fill, STA, Magic and KLayout DRC, Netgen LVS, antenna check.
+
 ![layout](images/layout.png)
 
 ## Architecture trade-offs (calculated from the design equations, not measured)
@@ -36,18 +39,21 @@ Result: `PASS: 3072 output pairs and 300 DM-RS c_init values checked, 0 errors`
 | Warm-up | 1600 clk | 800 clk | 200 clk | 1 clk |
 | Feedback XORs | 4 | 8 | 32 | 360 extra for the jump |
 
-## Files
+## Repository layout
 - `src/nr_gold_gen.v`: top module (goes to GDSII)
 - `src/nr_dmrs_cinit.v`: DM-RS c_init helper
 - `tb/tb_nr_gold_gen.v`: self-checking testbench
+- `model/gold_model.py`: Python golden model
 - `config.json`: OpenLane 2 configuration
-- `results/`: GDSII, metrics.json, synthesis report, simulation log
+- `results/`: GDSII, metrics.json, summary.md, synthesis report, netlist, simulation log
+- `scripts/`: waveform plot, layout render, summary
+- `run_sim.sh`, `run_flow.sh`: one-command simulation and RTL-to-GDSII
 
 ## Reproduce
 ```bash
-iverilog -g2012 -o sim.out src/nr_gold_gen.v src/nr_dmrs_cinit.v tb/tb_nr_gold_gen.v && vvp sim.out
+./run_sim.sh
 # inside the OpenLane nix shell:
-openlane config.json
+./run_flow.sh
 klayout results/nr_gold_gen.gds
 ```
 
