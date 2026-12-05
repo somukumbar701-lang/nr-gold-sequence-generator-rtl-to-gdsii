@@ -1,25 +1,56 @@
 # 5G NR Gold Sequence Generator: RTL to GDSII (SKY130A, OpenLane 2)
 
-Implementation of the 3GPP TS 38.211 section 5.2.1 Gold sequence (Nc = 1600) used for scrambling and
-DM-RS / CSI-RS / PT-RS / SRS reference signal generation. Two 31-bit LFSRs, 2 bits per clock (one QPSK
-symbol per clock), 800-clock warm-up, plus a DM-RS c_init helper.
+Open-source RTL-to-GDSII implementation of the 3GPP TS 38.211 section 5.2.1 Gold sequence (Nc = 1600), used for
+scrambling and for DM-RS, CSI-RS, PT-RS and SRS reference signal generation.
 
-## Results (OpenLane 2.3.10, SKY130A, 10 ns clock)
-- Setup slack: +3.92 ns (worst corner), hold slack: +0.109 ns (worst corner)
-- Total power: about 0.84 mW
-- DRC, LVS, antenna: all 0 errors
-- Details: `results/metrics.json`, `results/sim.log`, layout: `results/nr_gold_gen.gds`
+## Architecture
+- Two 31-bit LFSRs (x1 and x2), unrolled to 2 sequence bits per clock (one QPSK symbol per clock)
+- 800-clock warm-up after `load` (1600 positions), then `ready` goes high
+- QPSK sign outputs `qpsk_i` / `qpsk_q`; DM-RS `c_init` helper module (simulation / SoC use)
+
+## Verification
+Self-checking testbench against an independent bit-serial reference model: 6 corner-case seeds, random stalls,
+reload during warm-up, and 300 DM-RS c_init values.
+
+Result: `PASS: 3072 output pairs and 300 DM-RS c_init values checked, 0 errors`
+
+![waveform](images/waveform.png)
+
+## Physical design results (OpenLane 2.3.10, SKY130A, 10 ns clock)
+| Metric | Result |
+|---|---|
+| Instances | 584 |
+| Instance area | 5,021 um2 |
+| Die area | 15,813 um2 |
+| Setup slack (worst corner) | +3.92 ns |
+| Hold slack (worst corner) | +0.109 ns |
+| Total power | about 0.84 mW |
+| DRC / LVS / antenna | 0 / 0 / 0 |
+
+![layout](images/layout.png)
+
+## Architecture trade-offs (calculated from the design equations, not measured)
+| | Bit-serial | This design | 8 bits/clk | Jump-ahead |
+|---|---|---|---|---|
+| Bits per clock | 1 | 2 | 8 | 2 to 32 |
+| Warm-up | 1600 clk | 800 clk | 200 clk | 1 clk |
+| Feedback XORs | 4 | 8 | 32 | 360 extra for the jump |
 
 ## Files
 - `src/nr_gold_gen.v`: top module (goes to GDSII)
-- `src/nr_dmrs_cinit.v`: DM-RS c_init helper (simulation / SoC use)
-- `tb/tb_nr_gold_gen.v`: self-checking testbench with a bit-serial reference model
+- `src/nr_dmrs_cinit.v`: DM-RS c_init helper
+- `tb/tb_nr_gold_gen.v`: self-checking testbench
 - `config.json`: OpenLane 2 configuration
+- `results/`: GDSII, metrics.json, synthesis report, simulation log
 
-## Run
+## Reproduce
 ```bash
 iverilog -g2012 -o sim.out src/nr_gold_gen.v src/nr_dmrs_cinit.v tb/tb_nr_gold_gen.v && vvp sim.out
 # inside the OpenLane nix shell:
 openlane config.json
 klayout results/nr_gold_gen.gds
 ```
+
+## Limits
+Standalone block, not a full chip (no pads, no top-level IR-drop analysis, not taped out). The 800-clock warm-up is a
+latency cost compared with a jump-ahead design.
