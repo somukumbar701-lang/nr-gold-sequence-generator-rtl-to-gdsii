@@ -1,0 +1,3 @@
+VCD info: dumpfile tb_nr_gold_gen.vcd opened for output.
+PASS: 3072 output pairs and 300 DM-RS c_init values checked, 0 errors
+tb/tb_nr_gold_gen.v:108: $finish called at 105045000 (1ps)
