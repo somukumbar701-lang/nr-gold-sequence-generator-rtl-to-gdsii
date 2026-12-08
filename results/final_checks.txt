@@ -1,0 +1,91 @@
+=== 1. GATE-LEVEL SIMULATION (post-synthesis/PnR netlist, SKY130 cell models) ===
+PASS: 3072 output pairs and 300 DM-RS c_init values checked, 0 errors
+
+=== 2. INDEPENDENT SEQUENCE CHECK (RTL vs py3gpp nrPRBS) ===
+c_init=         1: MATCH over 64 bits
+   first 50 RTL bits: 00000010100000110000001101110100001010111001101011
+c_init=     12345: MATCH over 64 bits
+   first 50 RTL bits: 01100110011000111111010011010000000110001101000000
+c_init= 715827882: MATCH over 64 bits
+   first 50 RTL bits: 01010111111110110101001100100010001010001100110010
+RESULT: RTL matches py3gpp nrPRBS for all seeds
+
+=== 3/4. TIMING CORNERS ===
+| Corner | Type | Setup slack (ns) | Hold slack (ns) |
+|---|---|---|---|
+| max_ff_n40C_1v95 | fast | +6.573 | +0.112 |
+| max_ss_100C_1v60 | slow | +3.918 | +0.839 |
+| max_tt_025C_1v80 | typical | +5.888 | +0.315 |
+| min_ff_n40C_1v95 | fast | +6.621 | +0.109 |
+| min_ss_100C_1v60 | slow | +4.048 | +0.840 |
+| min_tt_025C_1v80 | typical | +5.959 | +0.309 |
+| nom_ff_n40C_1v95 | fast | +6.598 | +0.111 |
+| nom_ss_100C_1v60 | slow | +3.983 | +0.835 |
+| nom_tt_025C_1v80 | typical | +5.923 | +0.313 |
+
+All corners positive: yes. Tightest setup: max_ss_100C_1v60 (+3.918 ns). Tightest hold: min_ff_n40C_1v95 (+0.109 ns).
+
+=== 5. LINT ===
+(verilator exit code: 0; no output above means no warnings)
+
+=== 6. POWER ===
+power__internal__total                                       0.0006394512020051479
+power__switching__total                                      0.00020479041268117726
+power__leakage__total                                        6.55479981404028e-09
+power__total                                                 0.000844248163048178
+activity-file settings found in OpenLane's OpenROAD scripts (none = default activity):
+
+=== 7. VERSIONS ===
+openlane : OpenLane v2.3.10
+yosys    : Yosys 0.46 (git sha1 e97731b9dda91fa5fa53ed87df7c34163ba59a41, clang++ 17.0.6 -fPIC -O3)
+openroad : edf00dff99f6c40d67a30c0e22a8191c5d2ed9d6 
+magic    : 
+klayout  : KLayout 0.29.4
+iverilog : Icarus Verilog version 12.0 (stable) ()
+verilator: Verilator 5.018 2023-10-30 rev UNKNOWN.REV
+PDK      : "PDK_ROOT":"/home/appu/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af","PDK":"sky130A",
+PDK dirs : /home/appu/.volare/volare/sky130/versions: 0fe599b2afb6708d281543108caf8310912f54af 
+
+=== 8. XOR (KLayout vs Magic) ===
+{'design__xor_difference__count': 0}
+runs/RUN_2026-12-05_16-10-01/61-checker-xor
+runs/RUN_2026-12-05_16-10-01/60-klayout-xor
+
+=== 10. IR DROP ===
+report: runs/RUN_2026-12-05_16-10-01/55-openroad-irdropreport/openroad-irdropreport.log
+Reading OpenROAD database at '/home/appu/Projects/nr_gold_gen/runs/RUN_2026-12-05_16-10-01/52-odb-cellfrequencytables/nr_gold_gen.odb'…
+Reading library file at '/home/appu/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib'…
+Reading design constraints file at '/nix/store/rzh6byma1g85j5bndp7v75zn9iqk1k97-python3-3.11.9-env/lib/python3.11/site-packages/openlane/scripts/base.sdc'…
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 2
+[INFO] Setting input delay to: 2
+[INFO] Setting load to: 0.033442
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.1499999999999999944488848768742172978818416595458984375
+[INFO] Setting timing derate to: 5%
+[INFO] Setting RC values…
+[INFO] Using voltage extracted from lib (1.8000000000V) for power nets and 0V for ground nets…
+%OL_CREATE_REPORT irdrop.rpt
+[INFO PSM-0040] All shapes on net VPWR are connected.
+########## IR report #################
+Net              : VPWR
+Corner           : nom_tt_025C_1v80
+Supply voltage   : 1.80e+00 V
+Worstcase voltage: 1.80e+00 V
+Average voltage  : 1.80e+00 V
+Average IR drop  : 1.66e-04 V
+Worstcase IR drop: 8.30e-04 V
+Percentage drop  : 0.05 %
+######################################
+[INFO PSM-0040] All shapes on net VGND are connected.
+########## IR report #################
+Net              : VGND
+Corner           : nom_tt_025C_1v80
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 9.05e-04 V
+Average voltage  : 1.34e-04 V
+Average IR drop  : 1.34e-04 V
+Worstcase IR drop: 9.05e-04 V
+Percentage drop  : 0.05 %
+######################################
+%OL_END_REPORT

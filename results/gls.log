@@ -1,0 +1,2 @@
+PASS: 3072 output pairs and 300 DM-RS c_init values checked, 0 errors
+/tmp/tb_gls.v:106: $finish called at 105045000 (1ps)

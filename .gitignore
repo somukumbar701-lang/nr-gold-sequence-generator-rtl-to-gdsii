@@ -3,3 +3,8 @@ sim.out
 *.vcd
 __pycache__/
 sim.log
+sweep_*.log
+config_run.json
+*.out
+sweep_*.log
+config_run.json
