@@ -106,5 +106,5 @@ These are slow-corner STA results of this flow, not silicon measurements.
   0.905 mV on VGND, 0.05 % of 1.8 V. This is a block-level result, not a chip-level one.
 
 **Tool versions**
-OpenLane v2.3.10, Yosys 0.46, OpenROAD commit edf00dff99f6c40d67a30c0e22a8191c5d2ed9d6, Magic (as pinned by OpenLane 2.3.10),
+OpenLane v2.3.10, Yosys 0.46, OpenROAD commit edf00dff99f6c40d67a30c0e22a8191c5d2ed9d6, Magic 8.3 revision 489,
 KLayout 0.29.4, Icarus Verilog 12.0, Verilator 5.018, SKY130A PDK commit 0fe599b2afb6708d281543108caf8310912f54af.
